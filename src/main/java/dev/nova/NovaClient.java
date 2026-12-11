@@ -28,7 +28,20 @@ public class NovaClient implements ClientModInitializer {
     public static NovaClient I;
     public static final int MENU_KEY = GLFW.GLFW_KEY_RIGHT_SHIFT;
     public ModuleManager modules;
-    private boolean splashShown, menuDown = true;
+    private boolean splashShown, menuDown = true, openRequested;
+    private static final int[] MENU_KEYS = {GLFW.GLFW_KEY_RIGHT_SHIFT, GLFW.GLFW_KEY_INSERT, GLFW.GLFW_KEY_RIGHT_CONTROL};
+
+    public static boolean anyMenuKey() {
+        for (int k : MENU_KEYS) if (Keys.down(k)) return true;
+        return false;
+    }
+
+    /** Checked every frame AND every tick so short key taps are never missed. */
+    private void pollMenu(Minecraft mc) {
+        boolean down = anyMenuKey();
+        if (down && !menuDown && mc.screen == null) openRequested = true;
+        menuDown = down;
+    }
 
     @Override public void onInitializeClient() {
         I = this;
@@ -39,7 +52,7 @@ public class NovaClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("nova_client", "hud"),
-                (graphics, deltaTracker) -> modules.hud(graphics));
+                (graphics, deltaTracker) -> { modules.hud(graphics); pollMenu(Minecraft.getInstance()); });
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(ctx -> {
             SkyRenderer.render(ctx);
             BlockOverlayRenderer.render(ctx);
@@ -57,9 +70,11 @@ public class NovaClient implements ClientModInitializer {
             mc.setScreen(new NovaSplashScreen(mc.screen));
             return;
         }
-        boolean down = Keys.down(MENU_KEY);
-        if (down && !menuDown && mc.screen == null) mc.setScreen(new ClickGuiScreen());
-        menuDown = down;
+        pollMenu(mc);
+        if (openRequested) {
+            openRequested = false;
+            if (mc.screen == null) mc.setScreen(new ClickGuiScreen());
+        }
         modules.tick(mc);
     }
 }
