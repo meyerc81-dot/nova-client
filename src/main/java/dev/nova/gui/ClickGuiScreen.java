@@ -84,7 +84,7 @@ public class ClickGuiScreen extends Screen {
         }
         if (mouseDown[0] && active != null && active.drag != null) active.drag.run(mx);
 
-        boolean menuKey = Keys.down(NovaClient.MENU_KEY);
+        boolean menuKey = NovaClient.anyMenuKey();
         if (binding != null) {
             for (int k = 32; k < 349; k++) {
                 boolean d = Keys.down(k);
