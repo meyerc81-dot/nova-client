@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_client",
+  "version": "${version}",
+  "name": "Nova Client",
+  "description": "Nova Client - animated nebula skybox, orbiting planets, animated block overlay, themed ClickGUI and a pile of modules.",
+  "authors": ["Nova"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.nova.NovaClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
